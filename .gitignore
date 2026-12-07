@@ -1,0 +1,19 @@
+# CMake
+/build/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/compile_commands.json
+/Makefile
+/cmake_install.cmake
+
+# macOS
+.DS_Store
+*.app/
+*.dSYM/
+
+# IDE
+.idea/
+.vscode/
+*.xcodeproj/
+*.xcworkspace/
