@@ -6,11 +6,19 @@ Workstation virtual de teclas para apresentações ao vivo, com arquitetura nati
 ## Decisões do projeto
 - Produto: Workestra Teclas.
 - Repositório: rotozzi09/Workestra-Teclas.
-- Primeira plataforma: macOS Intel.
-- Arquitetura: C++ nativo com JUCE.
+- Sistema mínimo: macOS 12.7 Monterey.
+- Primeira arquitetura: Intel x86_64.
+- Linguagem e arquitetura: C++ nativo com JUCE.
 - Plugins externos: suporte a VST3.
 - Interface: recriação fiel da referência visual APEX STAGE.
 - Projeto independente dos repositórios Amostralab e Nord Stage 4.
+
+## Compatibilidade macOS
+- Deployment target obrigatório: macOS 12.7.
+- Build inicial direcionado a Intel x86_64.
+- Não utilizar APIs introduzidas após macOS 12.7 sem detecção de disponibilidade e alternativa compatível.
+- Builds Apple Silicon/universal poderão ser adicionados em etapa posterior.
+- A compatibilidade real deverá ser validada em máquina ou ambiente macOS 12.7; definir o deployment target não substitui esse teste.
 
 ## Fluxo de áudio planejado
 MIDI de entrada → roteamento para camadas → instrumento de cada camada → efeitos por camada → volume e pan → barramento master → dispositivo de áudio.
@@ -35,13 +43,15 @@ Seis camadas independentes (A–F), cada uma com instrumento, volume, pan, mute,
 - Controles independentes por camada.
 
 ## Plataformas
-1. macOS Intel — primeira plataforma.
+1. macOS Intel — primeira plataforma, mínimo macOS 12.7.
 2. Windows — etapa posterior.
+3. Apple Silicon/universal — etapa posterior.
 
 ## Critérios técnicos
 - Priorizar estabilidade e baixa latência para uso ao vivo.
 - Não executar I/O, busca de arquivos, carregamento de plugins ou operações potencialmente bloqueantes no callback de áudio.
 - Validar licenças e requisitos de distribuição do JUCE, VST3 SDK e motores de SoundFont antes de distribuir builds.
+- Fixar versões de dependências para builds reproduzíveis.
 
 ## Estado
-Este documento registra as decisões iniciais do projeto. Não representa uma implementação compilável nem confirma que os recursos listados já estejam implementados.
+Este documento registra as decisões iniciais do projeto. A estrutura de compilação inicial será adicionada separadamente. Não representa uma implementação completa dos recursos planejados nem confirma compatibilidade validada em hardware macOS 12.7.
