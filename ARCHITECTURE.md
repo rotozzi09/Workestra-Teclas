@@ -58,3 +58,17 @@ Seis camadas independentes (A–F), cada uma com instrumento, volume, pan, mute,
 
 ## Estado
 Este documento registra as decisões iniciais do projeto. A estrutura de compilação inicial será adicionada separadamente. Não representa uma implementação completa dos recursos planejados nem confirma compatibilidade validada em hardware macOS 12.7.
+
+
+## Estratégia da interface visual
+
+A interface definitiva será fornecida posteriormente pelo usuário por meio de um layout visual e seus arquivos de referência, que serão adicionados ao repositório. A implementação não deverá antecipar nem redesenhar esse layout.
+
+Fluxo de trabalho:
+1. Manter a estrutura inicial da aplicação nativa sem tratar a janela provisória como interface final.
+2. Receber e versionar no repositório o layout aprovado e seus assets (imagens, fontes, ícones e demais recursos fornecidos).
+3. A partir desse material, implementar a interface em código, reproduzindo as posições, dimensões, proporções e estados visuais dos botões, displays, indicadores, controles e áreas de menu.
+4. Implementar a navegação dos menus e associar cada elemento visual à função correspondente do motor de áudio.
+5. Validar redimensionamento, legibilidade, estados de interação e comportamento em uso ao vivo, preservando a fidelidade ao layout de referência.
+
+As coordenadas e dimensões dos elementos deverão ser derivadas do layout fornecido, e não inventadas antes dele. Quando necessário, separar a camada visual da lógica de áudio para que mudanças de apresentação não comprometam o processamento em tempo real.
