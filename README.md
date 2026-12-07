@@ -45,3 +45,8 @@ A compatibilidade mínima está configurada como macOS 12.7 e arquitetura Intel 
 ## Licenças
 
 Antes de distribuir o aplicativo, revisar as condições de licenciamento do JUCE e os requisitos aplicáveis ao suporte VST3.
+
+
+## Interface visual
+
+A interface final será montada posteriormente a partir do layout visual fornecido pelo usuário. Depois que o layout e seus assets forem enviados ao repositório, a implementação reproduzirá em código a posição e o comportamento dos botões, displays, indicadores, controles e menus. A janela atual é apenas um esqueleto técnico, não uma proposta de layout definitivo. Consulte [ARCHITECTURE.md](ARCHITECTURE.md) para o fluxo completo.
