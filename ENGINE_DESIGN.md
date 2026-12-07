@@ -96,3 +96,36 @@ O visual pode ser rico e detalhado; a renderização da interface não deve exec
 ## Estado
 
 Documento de arquitetura planejada. Não significa que os componentes descritos já estejam implementados. A versão atual do aplicativo é apenas um esqueleto de interface e saída silenciosa.
+
+
+## Central de configuração de dispositivos
+
+A configuração será implementada como subsistema próprio, usando JUCE AudioDeviceManager e abstrações de dispositivos MIDI, sem acoplar a lógica do motor à interface visual.
+
+### Gerenciamento de áudio
+- Enumerar tipos e dispositivos de áudio; selecionar entradas/saídas e canais físicos.
+- Configurar sample rate, buffer size e canais ativos somente entre os valores aceitos pelo driver/dispositivo.
+- Manter separadas as rotas de entrada e saída quando o backend permitir.
+- Expor latência reportada/estimada, CPU do callback e contadores de xrun/dropout quando disponíveis.
+- Persistir setups nomeados e restaurá-los com fallback para dispositivo padrão se o anterior não existir.
+- Reagir a mudanças de hardware e reconectar sem executar trabalho pesado no callback.
+- macOS: backend CoreAudio. Windows: WASAPI e ASIO, respeitando a disponibilidade do driver e os requisitos/licenças do SDK ASIO.
+- Bluetooth Audio é opcional e sujeito aos dispositivos expostos pelo sistema; sinalizar latência variável e não prometer baixa latência para palco.
+
+### Gerenciamento MIDI
+- Enumerar múltiplas entradas e saídas, habilitar/desabilitar portas e acompanhar conexão/desconexão.
+- Aceitar controladores USB, DIN via interface, Bluetooth MIDI/BLE MIDI e portas virtuais conforme suporte do sistema.
+- Roteamento configurável por dispositivo, canal MIDI e camada A–F; entrada Omni ou canais selecionados.
+- Canais de transmissão independentes por camada e seleção de saída MIDI.
+- MIDI Learn com mapeamento persistente de CC, notas e controles suportados.
+- Filtros e transformações: transposição, oitava, faixa de notas, velocity, filtro de mensagens e MIDI Thru com prevenção de loops.
+- Suporte a Note On/Off, sustain, pitch bend, mod wheel, expression, aftertouch, channel pressure e controles MIDI relevantes.
+- Zonas e splits com key range e velocity range por camada.
+- Monitor MIDI de diagnóstico e comando MIDI Panic/All Notes Off.
+- MIDI Clock e sincronização/transport serão tratados como recursos configuráveis, com testes de compatibilidade por dispositivo.
+
+### Perfis de palco
+
+Cada perfil poderá guardar dispositivos selecionados, sample rate/buffer, canais de áudio, roteamento, entradas/saídas MIDI, canais, zonas, MIDI Learn e preferências de monitoramento. A restauração deverá validar a presença dos dispositivos antes de ativar as rotas e oferecer fallback claro quando necessário.
+
+A interface de configuração será construída posteriormente sobre o layout visual fornecido pelo usuário. A camada de áudio/MIDI deverá expor estados e comandos sem depender das coordenadas ou dos componentes gráficos.
