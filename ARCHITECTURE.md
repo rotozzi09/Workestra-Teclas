@@ -31,9 +31,12 @@ Seis camadas independentes (A–F), cada uma com instrumento, volume, pan, mute,
 ## Instrumentos e formatos
 - Instrumentos nativos.
 - SoundFonts SF2/SF3.
-- Reprodução de samples.
+- Instrumentos SFZ.
+- Reprodução de samples WAV.
+- Compatibilidade planejada com bibliotecas Nord: .npno, .nsmp, .nsmp3 e .nsmp4, condicionada à implementação de leitores compatíveis e à revisão técnica/legal.
 - Plugins VST3.
 - Avaliar suporte AU no macOS como extensão, sem substituir o requisito VST3.
+- Detalhamento dos formatos e estratégia de implementação em AUDIO_FORMATS.md.
 
 ## Recursos planejados
 - Entrada MIDI.
