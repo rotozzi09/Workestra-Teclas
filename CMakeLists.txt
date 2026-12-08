@@ -1,10 +1,12 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(WorkestraTeclas VERSION 0.1.0 LANGUAGES CXX)
+project(WorkestraTeclas VERSION 0.2.0 LANGUAGES CXX)
 
-# Initial target: Intel Macs running macOS Monterey 12.7 or later.
-set(CMAKE_OSX_DEPLOYMENT_TARGET "12.7" CACHE STRING "Minimum supported macOS version" FORCE)
-set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE STRING "Initial macOS architecture" FORCE)
+# macOS remains the first production target. Windows is supported for development.
+if(APPLE)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "12.7" CACHE STRING "Minimum supported macOS version" FORCE)
+    set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE STRING "Initial macOS architecture" FORCE)
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -35,6 +37,16 @@ target_sources(WorkestraTeclas
         Source/Main.cpp
         Source/MainComponent.cpp
         Source/MainComponent.h
+        Source/Audio/AudioEngine.cpp
+        Source/Audio/AudioEngine.h
+        Source/Audio/Layer.cpp
+        Source/Audio/Layer.h
+        Source/Audio/MidiEventQueue.h
+        Source/Audio/SampleData.cpp
+        Source/Audio/SampleData.h
+        Source/Audio/Voice.h
+        Source/UI/LayerStrip.cpp
+        Source/UI/LayerStrip.h
 )
 
 target_compile_definitions(WorkestraTeclas
@@ -47,6 +59,8 @@ target_compile_definitions(WorkestraTeclas
 
 target_link_libraries(WorkestraTeclas
     PRIVATE
+        juce::juce_audio_devices
+        juce::juce_audio_formats
         juce::juce_audio_utils
         juce::juce_audio_processors
         juce::juce_gui_extra
@@ -63,5 +77,11 @@ if(APPLE)
         MACOSX_BUNDLE_BUNDLE_NAME "Workestra Teclas"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         MACOSX_BUNDLE_LONG_VERSION_STRING "${PROJECT_VERSION}"
+    )
+endif()
+
+if(WIN32)
+    set_target_properties(WorkestraTeclas PROPERTIES
+        VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     )
 endif()

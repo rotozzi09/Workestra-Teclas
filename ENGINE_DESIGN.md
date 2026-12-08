@@ -95,12 +95,16 @@ O visual pode ser rico e detalhado; a renderização da interface não deve exec
 
 ## Estado
 
-Documento de arquitetura planejada. Não significa que os componentes descritos já estejam implementados. A versão atual do aplicativo é apenas um esqueleto de interface e saída silenciosa.
+O MVP Fase 1 implementa o caminho principal: MIDI/teclado virtual → fila de eventos → seis camadas → vozes pré-alocadas → gain/pan → master com segurança → saída de áudio. O sampler carrega WAV, AIFF, FLAC e OGG fora do callback, troca samples com aposentadoria de ponteiros e mantém 64 vozes por camada.
+
+A interpolação atual é linear. Ainda pendentes: interpolação de qualidade superior, DSP/efeitos por camada, streaming de samples muito grandes, múltiplas regiões e velocity layers, SF2/SF3, SFZ, VST3, MIDI Learn, persistência de setups e validação de desempenho em hardware macOS 12.7.
 
 
 ## Central de configuração de dispositivos
 
 A configuração será implementada como subsistema próprio, usando JUCE AudioDeviceManager e abstrações de dispositivos MIDI, sem acoplar a lógica do motor à interface visual.
+
+A central básica já existe na janela principal (seleção de saída, sample rate, buffer, entradas MIDI, latência e CPU). Os itens abaixo descrevem a evolução planejada.
 
 ### Gerenciamento de áudio
 - Enumerar tipos e dispositivos de áudio; selecionar entradas/saídas e canais físicos.

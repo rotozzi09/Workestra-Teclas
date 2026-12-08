@@ -5,8 +5,8 @@ class WorkestraTeclasApplication final : public juce::JUCEApplication
 {
 public:
     const juce::String getApplicationName() override { return "Workestra Teclas"; }
-    const juce::String getApplicationVersion() override { return "0.1.0"; }
-    bool moreThanOneInstanceAllowed() override { return true; }
+    const juce::String getApplicationVersion() override { return "0.2.0"; }
+    bool moreThanOneInstanceAllowed() override { return false; }
 
     void initialise (const juce::String&) override
     {
@@ -34,8 +34,9 @@ private:
         {
             setUsingNativeTitleBar (true);
             setContentOwned (new MainComponent(), true);
-            centreWithSize (1100, 680);
+            centreWithSize (1280, 820);
             setResizable (true, true);
+            setResizeLimits (1100, 760, 2200, 1400);
             setVisible (true);
         }
 

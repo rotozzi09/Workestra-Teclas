@@ -47,7 +47,7 @@ Seis camadas independentes (A–F), cada uma com instrumento, volume, pan, mute,
 
 ## Plataformas
 1. macOS Intel — primeira plataforma, mínimo macOS 12.7.
-2. Windows — etapa posterior.
+2. Windows — suporte de desenvolvimento e testes com MSVC.
 3. Apple Silicon/universal — etapa posterior.
 
 ## Critérios técnicos
@@ -57,7 +57,9 @@ Seis camadas independentes (A–F), cada uma com instrumento, volume, pan, mute,
 - Fixar versões de dependências para builds reproduzíveis.
 
 ## Estado
-Este documento registra as decisões iniciais do projeto. A estrutura de compilação inicial será adicionada separadamente. Não representa uma implementação completa dos recursos planejados nem confirma compatibilidade validada em hardware macOS 12.7.
+O MVP Fase 1 está implementado em código: build CMake com JUCE 8.0.6, seis camadas A–F, sampler de arquivos WAV/AIFF/FLAC/OGG, polifonia com 64 vozes por camada, volume/pan/mute/solo, transposição, root note, key range, canal MIDI, loop, release, teclado virtual, entrada MIDI e central básica de áudio/MIDI.
+
+Ainda não estão implementados: SF2/SF3, SFZ, formatos Nord, hospedagem VST3, efeitos, presets, MIDI Learn, múltiplas regiões/velocity layers por instrumento e persistência de setups. A compilação real e a validação em hardware macOS 12.7 ainda precisam ser executadas em ambiente apropriado.
 
 
 ## Estratégia da interface visual
@@ -108,4 +110,4 @@ O aplicativo deverá oferecer uma central completa de configuração de disposit
 - Não executar varreduras, abertura de dispositivos, diálogos ou operações bloqueantes no callback de áudio.
 - Diferenciar claramente recursos suportados pelo sistema operacional, pelo driver e pelo hardware conectado.
 
-Esses itens são requisitos planejados; não indicam que a central de configuração já esteja implementada.
+A versão atual oferece uma central básica com seleção de dispositivo de saída, sample rate, buffer, entradas MIDI, latência e CPU. Os demais itens desta seção continuam planejados.

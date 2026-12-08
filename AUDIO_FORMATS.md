@@ -10,7 +10,7 @@ Este documento define requisitos e estratégia. A presença de um formato nesta 
 
 | Formato | Tipo | Estratégia planejada | Estado |
 |---|---|---|---|
-| WAV | Áudio/sample | Leitura e reprodução nativa, com suporte a regiões, loop, root key e mapeamento por nota/velocidade | Planejado |
+| WAV | Áudio/sample | Leitura e reprodução nativa, com suporte a regiões, loop, root key e mapeamento por nota/velocidade | Parcial — sampler simples, loop, root key e key range implementados; AIFF/FLAC/OGG também são lidos |
 | SF2 | SoundFont 2 | Integrar um motor SoundFont, preferencialmente FluidSynth após avaliação de licença e compatibilidade | Planejado |
 | SF3 | SoundFont 3 | Mesmo caminho do SF2, confirmando suporte a amostras comprimidas Ogg Vorbis no motor escolhido | Planejado |
 | SFZ | Definição de instrumento multisample | Integrar um motor SFZ dedicado, por exemplo sfizz, após avaliação técnica e de licença | Planejado |
@@ -79,4 +79,6 @@ Antes de incorporar dependências, verificar:
 
 ## Estado atual
 
-Este documento é uma especificação de requisitos. Nenhum dos leitores WAV, SF2, SF3, SFZ ou Nord está declarado como implementado neste momento. O esqueleto inicial ainda gera silêncio no callback de áudio.
+A Fase 1 está implementada para áudio de arquivo único por camada: WAV, AIFF, FLAC e OGG são carregados via JUCE AudioFormatManager, reproduzidos com pitch/root key, loop, transposição e envelopes. O carregamento ocorre fora do callback de áudio e a troca de sample usa aposentadoria segura de ponteiros.
+
+Ainda não implementados: múltiplas regiões por instrumento, camadas de velocidade, SF2, SF3, SFZ, formatos Nord e hospedagem VST3.
