@@ -43,6 +43,7 @@ private:
     juce::ComboBox lowBox;
     juce::ComboBox highBox;
 
+    juce::Rectangle<int> meterBounds;
     float peak = 0.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LayerStrip)

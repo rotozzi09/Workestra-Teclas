@@ -51,6 +51,8 @@ void AudioEngine::release()
 
 void AudioEngine::render (juce::AudioBuffer<float>& output, int startSample, int numSamples)
 {
+    juce::ScopedNoDenormals noDenormals;
+
     if (numSamples <= 0)
         return;
 
@@ -111,9 +113,15 @@ void AudioEngine::addLayerToOutput (juce::AudioBuffer<float>& output, int destin
 
 void AudioEngine::applyMasterGain (juce::AudioBuffer<float>& output, int startSample, int numSamples) noexcept
 {
+    numSamples = juce::jmin (numSamples, output.getNumSamples() - startSample);
+
+    if (numSamples <= 0)
+        return;
+
     const auto target = juce::Decibels::decibelsToGain (masterGainDb.load());
     const auto step = (target - currentMasterGain) / static_cast<float> (numSamples);
     const auto channels = output.getNumChannels();
+    auto* channelData = output.getArrayOfWritePointers();
     float peak = 0.0f;
 
     for (int i = 0; i < numSamples; ++i)
@@ -122,10 +130,15 @@ void AudioEngine::applyMasterGain (juce::AudioBuffer<float>& output, int startSa
 
         for (int channel = 0; channel < channels; ++channel)
         {
-            const auto sample = output.getSample (channel, startSample + i) * currentMasterGain;
-            const auto limited = juce::jlimit (-1.0f, 1.0f, sample);
-            output.setSample (channel, startSample + i, limited);
-            peak = juce::jmax (peak, std::abs (limited));
+            auto& sample = channelData[channel][startSample + i];
+            sample *= currentMasterGain;
+
+            if (sample > 1.0f)
+                sample = 1.0f;
+            else if (sample < -1.0f)
+                sample = -1.0f;
+
+            peak = juce::jmax (peak, std::abs (sample));
         }
     }
 

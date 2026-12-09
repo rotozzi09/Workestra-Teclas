@@ -206,12 +206,13 @@ void Layer::allNotesOff (int channel, bool immediate)
 
 void Layer::render (juce::AudioBuffer<float>& destination, int numSamples, bool anySoloActive)
 {
-    destination.clear();
+    numSamples = juce::jmin (numSamples, destination.getNumSamples());
 
-    processPendingSample();
-
-    if (numSamples <= 0)
+    if (numSamples <= 0 || destination.getNumChannels() < 2)
         return;
+
+    destination.clear (0, numSamples);
+    processPendingSample();
 
     if (activeSample == nullptr)
     {
@@ -227,15 +228,31 @@ void Layer::render (juce::AudioBuffer<float>& destination, int numSamples, bool 
     const auto transpose = transposeSemitones.load();
     const auto root = rootNote.load();
 
+    const auto tuningMultiplier = std::pow (2.0,
+                                            (static_cast<double> (transpose - root)
+                                             + static_cast<double> (bend)) / 12.0);
+
+    bool anyVoiceActive = false;
+
     for (auto& voice : voices)
     {
-        if (! voice.active)
+        if (! voice.active || voice.sample == nullptr)
             continue;
 
-        const auto semitones = static_cast<double> (voice.note + transpose - root) + static_cast<double> (bend);
-        const auto sampleRateRatio = currentSampleRate / voice.sample->sourceSampleRate;
-        voice.ratio = std::pow (2.0, semitones / 12.0) * sampleRateRatio;
+        anyVoiceActive = true;
+        const auto sourceSampleRate = voice.sample->sourceSampleRate > 0.0
+                                          ? voice.sample->sourceSampleRate
+                                          : currentSampleRate;
+        voice.ratio = tuningMultiplier * voice.pitchFactor * (currentSampleRate / sourceSampleRate);
         voice.render (destination, numSamples, loop);
+    }
+
+    if (! anyVoiceActive)
+    {
+        currentGain = targetGain;
+        currentPan = targetPan;
+        peakLevel.store (0.0f, std::memory_order_relaxed);
+        return;
     }
 
     const auto startAngle = (currentPan + 1.0f) * 0.25f * juce::MathConstants<float>::pi;
@@ -248,6 +265,8 @@ void Layer::render (juce::AudioBuffer<float>& destination, int numSamples, bool 
     const auto leftGainStep = (endLeftGain - leftGain) / static_cast<float> (numSamples);
     const auto rightGainStep = (endRightGain - rightGain) / static_cast<float> (numSamples);
 
+    auto* outputLeft = destination.getWritePointer (0);
+    auto* outputRight = destination.getWritePointer (1);
     float peak = 0.0f;
 
     for (int i = 0; i < numSamples; ++i)
@@ -255,11 +274,11 @@ void Layer::render (juce::AudioBuffer<float>& destination, int numSamples, bool 
         leftGain += leftGainStep;
         rightGain += rightGainStep;
 
-        const auto left = destination.getSample (0, i) * leftGain;
-        const auto right = destination.getSample (1, i) * rightGain;
+        const auto left = outputLeft[i] * leftGain;
+        const auto right = outputRight[i] * rightGain;
 
-        destination.setSample (0, i, left);
-        destination.setSample (1, i, right);
+        outputLeft[i] = left;
+        outputRight[i] = right;
 
         peak = juce::jmax (peak, juce::jmax (std::abs (left), std::abs (right)));
     }

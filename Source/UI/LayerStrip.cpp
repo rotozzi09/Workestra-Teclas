@@ -221,8 +221,16 @@ void LayerStrip::setSampleName (const juce::String& name)
 
 void LayerStrip::setPeak (float newPeak)
 {
+    const auto previous = peak;
     peak = juce::jmax (newPeak, peak * 0.86f);
-    repaint();
+
+    if (newPeak > 0.0001f || std::abs (peak - previous) > 0.0005f)
+    {
+        if (meterBounds.isEmpty())
+            repaint();
+        else
+            repaint (meterBounds);
+    }
 }
 
 void LayerStrip::paint (juce::Graphics& graphics)
@@ -234,21 +242,26 @@ void LayerStrip::paint (juce::Graphics& graphics)
     graphics.setColour (juce::Colour (0xff323b45));
     graphics.drawRoundedRectangle (bounds.reduced (0.5f), 6.0f, 1.0f);
 
-    const auto meterArea = getLocalBounds().reduced (8).removeFromRight (6).toFloat();
+    const auto meterArea = meterBounds.toFloat();
     graphics.setColour (juce::Colour (0xff111418));
     graphics.fillRoundedRectangle (meterArea, 3.0f);
 
     const auto level = juce::jlimit (0.0f, 1.0f, std::sqrt (peak));
     const auto filledHeight = meterArea.getHeight() * level;
-    const auto filled = meterArea.withTop (meterArea.getBottom() - filledHeight);
 
-    graphics.setGradientFill (juce::ColourGradient (juce::Colour (0xff5bc0eb), filled.getBottomLeft(),
-                                                    juce::Colour (0xffef6a5b), filled.getTopLeft(), false));
-    graphics.fillRoundedRectangle (filled, 3.0f);
+    if (filledHeight > 0.0f)
+    {
+        const auto filled = meterArea.withTop (meterArea.getBottom() - filledHeight);
+
+        graphics.setGradientFill (juce::ColourGradient (juce::Colour (0xff5bc0eb), filled.getBottomLeft(),
+                                                         juce::Colour (0xffef6a5b), filled.getTopLeft(), false));
+        graphics.fillRoundedRectangle (filled, 3.0f);
+    }
 }
 
 void LayerStrip::resized()
 {
+    meterBounds = getLocalBounds().reduced (8).removeFromRight (6);
     auto area = getLocalBounds().reduced (8);
     area.removeFromRight (10);
 
